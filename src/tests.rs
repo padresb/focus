@@ -164,3 +164,20 @@ fn faceplate_renderings_cover_both_appearances_and_custom_sheet() {
     a.draft=Some(Plan{work:37,rest:8});
     render(&a,"custom",false,t);
 }
+
+#[test]
+fn guide_keeps_focus_running_without_touching_the_timer() {
+    let dir = Temp::new();
+    let mut app = dir.app(0);
+    tap(&mut app,235,506,0);
+    let mut guide = help::Guide::default();
+    for kind in [TOUCH_DOWN,TOUCH_UP] {
+        let event = Event {kind, x:668, y:100, t_us:0, code:0, value:0};
+        assert!(guide.handle(&event,true));
+    }
+    assert!(guide.open());
+    assert!(app.tick(at(25*MINUTE)));
+    assert_eq!(app.timer.total(),1);
+    assert_eq!(app.timer.mode,Mode::Done);
+    assert!(!app.tick(at(25*MINUTE+500)));
+}

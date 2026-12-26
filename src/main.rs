@@ -1,9 +1,26 @@
+mod help;
 mod timer;
 mod view;
 
 use std::{io,path::{Path,PathBuf},sync::mpsc::RecvTimeoutError,time::{Duration,Instant,SystemTime,UNIX_EPOCH}};
 use timer::{Clock,Mode,Plan,Timer,MINUTE};
 use violet::{device::*,faceplate as fp};
+
+pub const SUBTITLE: &str = "Time your work and breaks";
+pub const GUIDE: &[(&str, &str)] = &[
+    ("Start a session",
+     "Pick one task. Choose 25 / 5 for 25 minutes of focus followed by a five-minute break. Tap Start focus to begin."),
+    ("Choose a length",
+     "Try 50 / 10 for longer work or 15 min for a short session without a break. Custom lets you choose both lengths."),
+    ("Take a break",
+     "When focus ends, tap Start break or Skip break. Start your next focus session when you are ready."),
+    ("Pause or reset",
+     "Pause saves the remaining time. Resume continues the countdown. Reset cancels the session and unlocks the presets."),
+    ("Build a streak",
+     "Finish a focus session each day. The dots show the last seven days, with a ring around today. Breaks do not count."),
+    ("Away from the timer",
+     "Time keeps passing while you read this guide or switch apps. There is no background alarm."),
+];
 
 const PATH:&str="/data/focus/timer";
 
@@ -125,20 +142,24 @@ fn main()->io::Result<()> {
     let mut app=App::new(Path::new(PATH),city(),clock());
     let mut focused=true;
     let mut redraw=true;
+    let mut guide = help::Guide::default();
     loop {
         let frame=Instant::now();
         let now=clock();
         redraw|=app.tick(now);
+        redraw|=guide.tick();
         if focused && redraw {
             if std::mem::take(&mut app.completion) {violet::haptic("success");}
-            view::draw(&app,&mut canvas,&f,fp::g(),fp::b(),now);
+            if !guide.open() { view::draw(&app,&mut canvas,&f,fp::g(),fp::b(),now); }
+            guide.draw(&mut canvas,&f);
             screen.show_all(&canvas);
             redraw=false;
         }
-        match events.recv_timeout(app.wait(now,focused).saturating_sub(frame.elapsed())) {
+        match events.recv_timeout(guide.wait(app.wait(now,focused)).saturating_sub(frame.elapsed())) {
             Ok(e) if e.kind==LIFECYCLE && e.value==QUIT=>break,
             Ok(e) if e.kind==LIFECYCLE && e.value==FOCUS_LOST=>{
                 focused=false;
+                guide.cancel_touch();
                 app.down=None;
                 if app.unsaved {app.save();}
             }
@@ -148,6 +169,7 @@ fn main()->io::Result<()> {
                 app.city=city();
                 redraw=true;
             }
+            Ok(e) if focused && guide.handle(&e,app.draft.is_none() && app.down.is_none())=>redraw=true,
             Ok(e) if focused && matches!(e.kind,TOUCH_DOWN|TOUCH_MOVE|TOUCH_UP)=>{
                 app.touch(e.kind,e.x,e.y,clock());
                 redraw=true;

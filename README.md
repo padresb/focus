@@ -1,8 +1,24 @@
 # Focus Timer for VioletOS
 
+**Time your work and breaks.**
+
+Tap the **ⓘ** button at the top right of the main screen for a short guide with examples. Scroll to read more. Tap Back or swipe right from the left edge to return.
+
+<img src="preview.png" width="245" alt="Focus Timer in Violet Agent Preview"> <img src="guide.png" width="245" alt="First steps in the Focus Timer guide">
+
+[Download v0.2.0](https://github.com/padresb/focus/releases/tag/v0.2.0) · [VioletOS mission #178](https://github.com/Immortal-Protocols/VioletOS/issues/178)
+
+The two screens above are from the AArch64 build in Violet Agent Preview. All 16 host tests passed. The guide works offline and requires no additional permissions.
+
+## Get started
+
 Choose a preset and tap **Start focus**. The dot-matrix dial shows the time remaining. When the session ends, choose **Start break** or **Skip break**. The next focus session starts when you’re ready.
 
+<details><summary>Earlier examples from v0.1.0</summary>
+
 <img src="focus.png" width="205" alt="Light Elfenbein countdown with 17 minutes and 42 seconds left"> <img src="break.png" width="205" alt="Break countdown in dark mode"> <img src="custom.png" width="205" alt="Custom session set to 37 minutes of focus and an 8-minute break">
+
+</details>
 
 ## Sessions
 
@@ -28,8 +44,8 @@ cargo test --offline -p focus
 ./build focus
 ```
 
-The 12 host tests cover state transitions, relaunch, exact midnight boundaries, daylight saving time, clock adjustments, streaks, failed saves and the real Faceplate controls. To capture the SDK screens, set `FOCUS_RENDER` to an existing directory before running tests.
+The host tests cover state transitions, relaunch, exact midnight boundaries, daylight saving time, clock adjustments, streaks, failed saves and the real Faceplate controls. To capture the SDK screens, set `FOCUS_RENDER` to an existing directory before running tests.
 
-The screenshots are host renders with example session history. The AArch64 package passed Violet’s build checks. Haptics and device sleep behavior remain unverified on a physical phone.
+The earlier examples are host renders with example session history. The AArch64 package passed Violet’s build checks. Haptics and device sleep behavior remain unverified on a physical phone.
 
 Built by [@padresb](https://github.com/padresb) for [Immortal-Protocols/VioletOS#178](https://github.com/Immortal-Protocols/VioletOS/issues/178).

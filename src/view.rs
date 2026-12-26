@@ -135,10 +135,17 @@ fn custom(c:&mut Canvas,f:&Typography,g:&Roles,b:&Roles,p:Plan) {
 
 pub fn draw(a:&App,c:&mut Canvas,f:&Typography,g:&Roles,b:&Roles,now:Clock) {
     c.fill(c.bounds(),g.chassis);
-    let title=if a.draft.is_some() {"Custom timer"}else{"Focus Timer"};
-    mid(c,f,title,180.,56.,18.,g.ink_1);
-    if let Some(p)=a.draft {custom(c,f,g,b,p);}
-    else {face(a,c,f,b,now);stats(a,c,f,b,now.day(a.city));}
+    if let Some(p)=a.draft {
+        mid(c,f,"Custom timer",180.,56.,18.,g.ink_1);
+        custom(c,f,g,b,p);
+    } else {
+        crate::help::header_ink(c,f,"Focus Timer",crate::SUBTITLE,g.ink_1,g.ink_2);
+        face(a,c,f,b,now);
+        stats(a,c,f,b,now.day(a.city));
+        if !a.locked && !a.unsaved && a.timer.mode==Mode::Ready && a.timer.total()==0 {
+            mid(c,f,"Pick a length, then tap Start focus.",180.,719.,14.,g.ink_2);
+        }
+    }
     for btn in buttons(a) {
         let [x,y,w,h]=btn.area;
         let pressed=a.down==Some(btn.key);
